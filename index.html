@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>로고스논술구술학원 — 대치동 논술·구술 전문 입시연구소</title>
+  <meta name="description" content="로고스논술구술학원 리디자인. 2005년 개원 이래 대치동 단일학원으로 논술·구술·입시 컨설팅을 제공합니다.">
+  <meta name="theme-color" content="#0F172A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700;900&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
+  <div id="utilBar" class="util-bar" aria-label="학원 기본 정보"></div>
+
+  <header id="siteHeader" class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#/" aria-label="로고스논술구술학원 홈">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="34" height="34"><rect x="1" y="1" width="42" height="42" rx="2" fill="none" stroke="currentColor" stroke-width="1"/><path d="M12 11v22h20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 27l6-12 6 12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </span>
+        <span class="brand-type">
+          <span class="brand-en">LOGOS</span>
+          <span class="brand-ko">로고스논술구술학원</span>
+        </span>
+      </a>
+
+      <nav class="gnb" aria-label="주 메뉴">
+        <ul id="gnbList"></ul>
+      </nav>
+
+      <div class="header-actions">
+        <a class="header-tel" id="headerTel" href="tel:025523113"><span>대표전화</span><strong>02-552-3113</strong></a>
+        <button type="button" class="btn btn-gold btn-sm header-cta" data-booking="open">상담·설명회 예약</button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="전체 메뉴 열기" aria-expanded="false" aria-controls="mobileDrawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 모바일 / 태블릿 풀스크린 드로어 -->
+  <div id="mobileDrawer" class="mobile-drawer" hidden aria-label="모바일 메뉴">
+    <div class="drawer-head">
+      <span class="brand-en">LOGOS</span>
+      <button type="button" class="drawer-close" id="drawerClose" aria-label="메뉴 닫기">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot">
+      <a href="tel:025523113" class="drawer-tel">02-552-3113 <span>전화 상담</span></a>
+      <button type="button" class="btn btn-gold btn-block" data-booking="open">상담·설명회 예약</button>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <!-- 모바일 하단 고정 퀵바 -->
+  <nav id="mobileQuickBar" class="mobile-quickbar" aria-label="빠른 메뉴"></nav>
+
+  <div id="popupRoot"></div>
+  <div id="modalRoot"></div>
+  <div id="bookingRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="booking.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
