@@ -62,6 +62,85 @@
     });
   }
 
+  /* ---------------- Mega dropdown helpers (v3) ---------------- */
+  function findTeacherById(id) {
+    var out = null;
+    ['essay', 'oral', 'lab'].forEach(function (c) { (D.teachers[c] || []).forEach(function (x) { if (x.id === id) out = x; }); });
+    return out;
+  }
+  function ttFirstStart(ttId) {
+    var T = D.timetables[ttId];
+    if (!T || !T.seasons || !T.seasons[0] || !T.seasons[0].sections || !T.seasons[0].sections[0]) return '';
+    var r = T.seasons[0].sections[0].rows[0];
+    return r ? r.start : '';
+  }
+  function megaLinkHTML(c) {
+    return '<a class="mega-link" href="' + c.route + '">' +
+      '<span class="ml-top"><span class="d-label">' + esc(c.label) + '</span>' + (c.tag ? '<span class="ml-tag">' + esc(c.tag) + '</span>' : '') + '</span>' +
+      '<span class="d-desc">' + esc(c.desc) + '</span></a>';
+  }
+  function megaFeatureHTML(g) {
+    if (g.id === 'admission') {
+      var S = summaryStats();
+      return '<div class="mega-feature">' +
+        '<p class="mf-kicker">2027 논술 데이터 · 한눈에 보기</p>' +
+        '<div class="mf-stats">' +
+        '<div><b>' + S.total + '</b><span>개 대학</span></div>' +
+        '<div><b>' + num(S.students) + '</b><span>명 선발</span></div>' +
+        '<div><b>' + S.essay100 + '</b><span>논술 100%</span></div>' +
+        '<div><b>' + S.minYes + '</b><span>수능최저 적용</span></div>' +
+        '</div><a class="mf-link" href="#/admission/university">대학별 모집요강 대시보드 <span>→</span></a></div>';
+    }
+    if (g.id === 'class') {
+      return '<div class="mega-feature">' +
+        '<p class="mf-kicker">' + esc(D.timetables.g3essay.seasons[0].label) + ' · ' + esc(D.timetables.g3essay.seasons[0].period) + '</p>' +
+        '<ul class="mf-list">' +
+        '<li><span>고3 논술</span><b>' + esc(ttFirstStart('g3essay')) + ' 개강</b></li>' +
+        '<li><span>고3 구술</span><b>' + esc(ttFirstStart('g3oral')) + ' 개강</b></li>' +
+        '<li><span>예비 고2</span><b>' + esc(ttFirstStart('g2')) + ' 개강</b></li></ul>' +
+        '<a class="mf-link" href="#/class/timetable2">수업 시간표 확인 <span>→</span></a></div>';
+    }
+    if (g.id === 'teachers') {
+      var picks = ['essay-29', 'essay-25', 'oral-66'].map(findTeacherById).filter(Boolean);
+      return '<div class="mega-feature">' +
+        '<p class="mf-kicker">LOGOS FACULTY · 33명</p>' +
+        '<div class="mf-people">' + picks.map(function (t) {
+          return '<span class="mf-person"><img src="' + esc(t.photo) + '" alt="' + esc(t.name) + '"><span>' + esc(t.name) + '</span></span>';
+        }).join('') + '</div>' +
+        '<a class="mf-link" href="#/why/teachers">33명 강사진 전체 보기 <span>→</span></a></div>';
+    }
+    if (g.id === 'about') {
+      return '<div class="mega-feature">' +
+        '<p class="mf-kicker">LOGOS CENTER · 대치동</p>' +
+        '<ul class="mf-list">' +
+        '<li><span>대표전화</span><b>' + esc(D.site.phones[0]) + '</b></li>' +
+        '<li><span>평일</span><b>' + esc(D.site.hoursWeekday.replace('평일 ', '')) + '</b></li>' +
+        '<li><span>토·일</span><b>' + esc(D.site.hoursWeekend.replace('토·일요일 ', '')) + '</b></li></ul>' +
+        '<a class="mf-link" href="#/about/location">오시는 길 안내 <span>→</span></a></div>';
+    }
+    return '';
+  }
+  function megaDropHTML(g) {
+    var body;
+    if (g.id === 'about') {
+      var a = g.children.filter(function (c) { return (c.sec || 'about') === 'about'; });
+      var n = g.children.filter(function (c) { return c.sec === 'news'; });
+      body = '<div class="mega-cols">' +
+        '<div class="mega-col"><p class="mega-col-k">학원소개</p>' + a.map(megaLinkHTML).join('') + '</div>' +
+        '<div class="mega-col"><p class="mega-col-k">로고스뉴스</p>' + n.map(megaLinkHTML).join('') + '</div></div>';
+    } else if (g.id === 'admission') {
+      var tl = homeTimeline();
+      body = '<div class="mega-col mega-col-main">' + g.children.map(megaLinkHTML).join('') + '</div>' +
+        '<div class="mega-col mega-col-dates"><p class="mega-col-k">시험일 미리보기 · ' + tl.length + '개 시험일</p>' +
+        '<div class="mega-dates">' + tl.slice(0, 6).map(function (d) {
+          return '<button type="button" class="mega-date" data-tl-date="' + d.key + '"><b>' + d.month + '/' + d.day + '</b><span>' + esc(d.weekday ? d.weekday.replace('요일', '') : '') + ' · ' + d.unis.length + '개</span></button>';
+        }).join('') + '</div></div>';
+    } else {
+      body = '<div class="mega-col mega-col-main">' + g.children.map(megaLinkHTML).join('') + '</div>';
+    }
+    return '<div class="gnb-drop mega mega-' + g.id + '"><div class="mega-inner">' + body + megaFeatureHTML(g) + '</div></div>';
+  }
+
   /* ---------------- Header / footer / drawer / quickbar ---------------- */
   function renderChrome() {
     var site = D.site;
@@ -72,13 +151,11 @@
       '<div class="u-right"><span class="hide-sm">' + esc(site.hoursWeekday) + ' / ' + esc(site.hoursWeekend) + '</span><a href="' + telHref(site.phones[0]) + '">☎ ' + esc(site.phones[0]) + '</a></div>' +
       '</div>';
 
-    // GNB
+    // GNB — v3 메가 드롭다운
     document.getElementById('gnbList').innerHTML = D.nav.map(function (g) {
       return '<li class="gnb-item" data-nav="' + g.id + '">' +
         '<a class="gnb-link" href="' + g.default + '">' + esc(g.label) + ' <span class="caret" aria-hidden="true">▾</span></a>' +
-        '<div class="gnb-drop">' + g.children.map(function (c) {
-          return '<a href="' + c.route + '"><span class="d-label">' + esc(c.label) + '</span><span class="d-desc">' + esc(c.desc) + '</span></a>';
-        }).join('') + '</div></li>';
+        megaDropHTML(g) + '</li>';
     }).join('');
 
     // Drawer
@@ -102,7 +179,7 @@
     // Footer
     document.getElementById('siteFooter').innerHTML =
       '<div class="foot-top"><div class="container">' +
-      '<div class="foot-brand"><img class="foot-logo" src="assets/logo-original-4x.png?v=2" alt="로고스논술구술학원" width="1028" height="116">' +
+      '<div class="foot-brand"><img class="foot-logo" src="assets/logo-original-4x.png?v=3" alt="로고스논술구술학원" width="1028" height="116">' +
       '<p>' + esc(site.tagline) + '<br>2005년 개원 이래 분원 없는 대치동 단일학원.</p></div>' +
       '<div class="foot-links">' +
       '<a class="strong" href="#/about/introduction">로고스소개</a>' +
@@ -126,11 +203,11 @@
 
   function updateNav(path) {
     var activeNav = null;
-    if (path.indexOf('/about') === 0) activeNav = 'about';
+    if (path.indexOf('/why/teachers') === 0) activeNav = 'teachers';
     else if (path.indexOf('/why') === 0) activeNav = 'why';
+    else if (path.indexOf('/about') === 0 || path.indexOf('/news') === 0) activeNav = 'about';
     else if (path.indexOf('/class') === 0) activeNav = 'class';
     else if (path.indexOf('/admission') === 0) activeNav = 'admission';
-    else if (path.indexOf('/news') === 0) activeNav = 'news';
     $all('.gnb-item').forEach(function (li) { li.classList.toggle('is-current', li.dataset.nav === activeNav); });
   }
 
@@ -288,42 +365,325 @@
 
   function subnavHTML(navId, activePath) {
     var g = D.nav.find(function (x) { return x.id === navId; });
+    if (!g && navId === 'news') g = D.nav.find(function (x) { return x.id === 'about'; });
     if (!g) return '';
+    var kids = g.children.filter(function (c) {
+      if (g.id === 'about') {
+        var sec = c.sec || 'about';
+        return navId === 'news' ? sec === 'news' : sec === 'about';
+      }
+      return true;
+    });
     return '<div class="subnav"><div class="container" role="navigation" aria-label="' + esc(g.label) + ' 하위 메뉴">' +
-      g.children.map(function (c) {
+      kids.map(function (c) {
         var childPath = c.route.replace(/^#/, '');
-        var on = activePath === childPath || (c.route === '#/why/teachers' && activePath.indexOf('/why/teachers') === 0);
-        if (c.route === '#/class/timetable2' && activePath.indexOf('/class/') === 0 && activePath !== childPath && activePath !== '#/class/timetable3' && activePath !== '#/class/timetable4') on = false;
+        var on = activePath === childPath;
         return '<a href="' + c.route + '" class="' + (on ? 'is-active' : '') + '">' + esc(c.label) + '</a>';
       }).join('') + '</div></div>';
   }
 
-  function reveal() {
-    var els = $all('.reveal', main);
-    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('is-in'); }); return; }
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function fmtCounter(el, value) {
+    var dec = parseInt(el.dataset.dec || '0', 10);
+    return (dec ? Number(value).toFixed(dec) : Math.round(Number(value)).toLocaleString('ko-KR')) + (el.dataset.suffix || '');
+  }
+  function animateCounters(root) {
+    var els = $all('[data-count]', root || main);
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window) || prefersReducedMotion()) {
+      els.forEach(function (el) { el.textContent = fmtCounter(el, el.dataset.count); });
+      return;
+    }
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target; io.unobserve(el);
+        var target = parseFloat(el.dataset.count || '0'), t0 = null, dur = 1150;
+        function step(ts) {
+          if (t0 === null) t0 = ts;
+          var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmtCounter(el, target * e);
+          if (p < 1) requestAnimationFrame(step); else el.textContent = fmtCounter(el, target);
+        }
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.35 });
     els.forEach(function (el) { io.observe(el); });
   }
 
+  function reveal() {
+    var els = $all('.reveal', main);
+    if (!('IntersectionObserver' in window) || prefersReducedMotion()) { els.forEach(function (el) { el.classList.add('is-in'); }); animateCounters(main); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+    animateCounters(main);
+  }
+
   /* ==========================================================================
-     HOME
+     HOME v3 — 정보형 · 동적 메인
      ========================================================================== */
   var heroTimer = null, heroIdx = 0;
+  var homeState = { uniFilter: 'all', track: 0, tfilter: 'all' };
+  var HERO_LABELS = ['로고스 소개', '입시연구소', '2차 大설명회'];
+
+  function briefingDday() {
+    // 12/22(화) 19:00 KST — D-day from the real current date
+    var nowK = new Date(Date.now() + 9 * 3600 * 1000);
+    var today = Date.UTC(nowK.getUTCFullYear(), nowK.getUTCMonth(), nowK.getUTCDate());
+    var target = Date.UTC(2026, 11, 22);
+    var days = Math.round((target - today) / 86400000);
+    if (days > 0) return 'D-' + days;
+    if (days === 0) return 'D-DAY';
+    return '안내';
+  }
+  function catShort(cat) {
+    return cat === '논술 강사진' ? '논술' : cat === '구술 강사진' ? '구술' : '입시연구소';
+  }
+  function homeAllTeachers() {
+    var all = [];
+    ['essay', 'oral', 'lab'].forEach(function (c) { (D.teachers[c] || []).forEach(function (t) { all.push(t); }); });
+    return all;
+  }
+
+  /* ---- 입시정보 실데이터 (D.universities 에서 클라이언트 계산 — 지어낸 수치 없음) ---- */
+  function homeTimeline() {
+    var map = {};
+    UNIS.forEach(function (u) {
+      (u.examDates || []).forEach(function (d) {
+        var k = d.month + '/' + d.day;
+        if (!map[k]) map[k] = { key: k, month: d.month, day: d.day, weekday: d.weekday || '', sortKey: d.sortKey || (d.month * 100 + d.day), unis: [] };
+        if (!map[k].unis.some(function (x) { return x.id === u.id; })) map[k].unis.push(u);
+      });
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return a.sortKey - b.sortKey; });
+  }
+  function uniSortKey(u) { return (u.examDates && u.examDates[0] && u.examDates[0].sortKey) || 9999; }
+  function homeFilterDefs() {
+    var S = summaryStats();
+    return [
+      { id: 'all', label: '전체', n: S.total, fn: function () { return true; } },
+      { id: 'minNo', label: '수능최저 없음', n: S.minNo, fn: function (u) { return !u.hasMin; } },
+      { id: 'essay100', label: '논술 100%', n: S.essay100, fn: function (u) { return ratioTypeOf(u) === 'essay100'; } },
+      { id: 'math', label: '수리논술', n: S.mathCount, fn: function (u) { return u.mathType === '수리논술'; } },
+      { id: 'abs', label: '약술형', n: S.absCount, fn: function (u) { return u.mathType === '약술형 논술'; } }
+    ];
+  }
+  function homeUnisFor(filterId) {
+    var defs = homeFilterDefs();
+    var f = defs.find(function (x) { return x.id === filterId; }) || defs[0];
+    return UNIS.filter(f.fn).sort(function (a, b) { return uniSortKey(a) - uniSortKey(b) || (b.students || 0) - (a.students || 0); });
+  }
+  function uniMiniCardHTML(u) {
+    var r = ratioOf(u), type = ratioTypeOf(u);
+    return '<button type="button" class="huni-card" data-uni-open="' + esc(u.id) + '">' +
+      '<span class="huc-top"><span class="huc-name">' + esc(uniShort(u)) + '</span><span class="uc-timing' + (u.timing === '수능 이전' ? ' before' : '') + '">' + esc(uniTimingShort(u.timing)) + '</span></span>' +
+      '<span class="huc-tags">' +
+      (u.hasMin ? '<span class="badge gold">수능최저</span>' : '<span class="badge green">수능최저 없음</span>') +
+      '<span class="badge' + (type === 'essay100' ? ' navy' : '') + '">' + esc(ratioTypeLabel(type)) + '</span>' +
+      (u.mathType && u.mathType !== '없음' ? '<span class="badge">' + esc(u.mathType) + '</span>' : '') +
+      '</span>' +
+      '<span class="huc-stats">' +
+      '<span><em>선발</em><b>' + (u.students != null ? num(u.students) + '명' : '확인 필요') + '</b></span>' +
+      '<span><em>시험일</em><b>' + esc(examLabelFull(u)) + '</b></span>' +
+      '<span><em>수능최저</em><b>' + (u.hasMin ? esc(minShort(u)) : '없음') + '</b></span>' +
+      '</span>' +
+      '<span class="huc-ratio"><span class="ratio-stack"><span class="seg-essay" style="width:' + (r.essay || 0) + '%"></span><span class="seg-subject" style="width:' + (r.subject || 0) + '%"></span><span class="seg-other" style="width:' + (r.other || 0) + '%"></span></span><span class="huc-pct">논술 ' + (r.essay || 0) + '%</span></span>' +
+      '</button>';
+  }
+  function drawHomeUniCards() {
+    var box = document.getElementById('homeUniCards');
+    if (!box) return;
+    var all = homeUnisFor(homeState.uniFilter);
+    var shown = all.slice(0, 8);
+    box.innerHTML = shown.map(uniMiniCardHTML).join('') || '<div class="uni-empty" style="grid-column:1/-1">해당하는 대학이 없습니다.</div>';
+    var cnt = document.getElementById('homeUniNote');
+    if (cnt) cnt.innerHTML = '총 <b>' + all.length + '</b>개 대학' + (all.length > shown.length ? ' · 상위 ' + shown.length + '개 표시' : '');
+    $all('[data-home-ufilter]', main).forEach(function (b) { b.classList.toggle('is-active', b.dataset.homeUfilter === homeState.uniFilter); });
+  }
+  function openDateModal(key) {
+    var d = homeTimeline().find(function (x) { return x.key === key; });
+    if (!d) return;
+    var list = d.unis.slice().sort(function (a, b) { return (b.students || 0) - (a.students || 0); });
+    var wd = d.weekday ? d.weekday.replace('요일', '') : '';
+    var html = '<p class="tl-modal-lead">' + esc(d.month + '월 ' + d.day + '일 (' + wd + '요일)') + '에 논술고사를 실시하는 대학 <b>' + list.length + '개</b>입니다. 대학 이름을 누르면 상세 모집요강이 열립니다.</p>' +
+      '<div class="tl-modal-list">' + list.map(function (u) {
+        return '<button type="button" class="tl-modal-row" data-uni-open="' + esc(u.id) + '">' +
+          '<span class="tmr-name">' + esc(u.name) + '</span>' +
+          '<span class="tmr-meta"><span class="badge' + (ratioTypeOf(u) === 'essay100' ? ' navy' : '') + '">' + esc(ratioTypeLabel(ratioTypeOf(u))) + '</span>' +
+          (u.hasMin ? '<span class="badge gold">최저 ' + esc(minShort(u)) + '</span>' : '<span class="badge green">최저 없음</span>') +
+          '<span class="tmr-num">' + (u.students != null ? num(u.students) + '명' : '-') + '</span></span>' +
+          '<span class="tmr-arrow">→</span></button>';
+      }).join('') + '</div>';
+    openModal({
+      eyebrow: '2027 논술 시험 일정 · ' + d.key, title: d.month + '/' + d.day + ' (' + wd + ') 논술고사 대학', size: 'md', html: html,
+      foot: '<span style="font-size:12px;color:var(--muted)">원문 모집요강 게시물 기준 · 세부 일정은 각 대학 입학처 공식요강 확인</span><a class="btn btn-navy btn-sm" href="#/admission/university" data-modal-close>대시보드 전체 보기</a>'
+    });
+  }
+
+  /* ---- 학년·목표별 트랙 ---- */
+  function homeTracks() {
+    var T = D.timetables;
+    var wEssay = T.g3essay.seasons.find(function (s) { return s.id === 'winter-2027'; }) || T.g3essay.seasons[0];
+    var wOral = T.g3oral.seasons[0];
+    var wG2 = T.g2.seasons[0];
+    var essayRows = (wEssay.sections || []).slice(0, 3).map(function (sec, si) { return { sec: sec.name, si: si, ri: 0, row: sec.rows[0] }; });
+    var oralSec = wOral.sections[0];
+    var oralRows = oralSec.rows.slice(0, 3).map(function (r, ri) { return { sec: oralSec.name, si: 0, ri: ri, row: r }; });
+    var g2Sec = wG2.sections[0];
+    var g2Rows = g2Sec.rows.slice(0, 2).map(function (r, ri) { return { sec: g2Sec.name, si: 0, ri: ri, row: r }; });
+    return [
+      {
+        id: 'g3essay', tab: '예비 고3 논술', en: 'G3 ESSAY', ttId: 'g3essay', season: wEssay,
+        title: '예비 고3 논술 — ' + wEssay.label + ' 정규반·특강반',
+        desc: '연고대 집중과정 · 연고서성 상위권 · 기본과정까지 수준별 정규반과 겨울방학 특강반. ' + (essayRows[0] ? essayRows[0].row.start + ' 개강' : ''),
+        chips: ['연고대 집중과정', '연고서성 상위권', '기본과정', '겨울방학 특강반'],
+        rows: essayRows,
+        links: [
+          { label: '논술 프로그램 소개', href: '#/why/essay', cls: 'btn-outline' },
+          { label: '논술 강사진', href: '#/why/teachers/essay', cls: 'btn-outline' }
+        ],
+        mainLink: { label: '고3 논술 시간표 전체 보기', href: '#/class/timetable2' },
+        book: { course: 'g3essay|' + wEssay.id + '|0|0', label: '수강 예약·결제 (준비중)' }
+      },
+      {
+        id: 'g3oral', tab: '고3 구술·면접', en: 'G3 ORAL', ttId: 'g3oral', season: wOral,
+        title: '고3 구술·면접 — ' + (wOral.sections[0] ? wOral.sections[0].name : wOral.label),
+        desc: '서울대 4개 팀 · 연·고대 구술 프로그램 · 명문대·교대까지 1:1 시뮬레이션. ' + (oralRows[0] ? oralRows[0].row.start + ' 개강' : ''),
+        chips: ['서울대 사회과학팀', '서울대 인문학팀', '서울대 심층수학팀', '서울대 지역균형팀'],
+        rows: oralRows,
+        links: [
+          { label: '구술 프로그램 소개', href: '#/why/oralstatement', cls: 'btn-outline' },
+          { label: '구술 강사진', href: '#/why/teachers/oral', cls: 'btn-outline' }
+        ],
+        mainLink: { label: '고3 구술 시간표 전체 보기', href: '#/class/timetable3' },
+        book: { course: 'g3oral|' + wOral.id + '|0|0', label: '수강 예약·결제 (준비중)' }
+      },
+      {
+        id: 'g2', tab: '고1·고2 선행', en: 'G1·G2', ttId: 'g2', season: wG2,
+        title: '고1·고2 선행 — ' + (wG2.sections[0] ? wG2.sections[0].name : wG2.label),
+        desc: D.pages.others.sub + ' — 고급독해·탐구활동, 교과 심화·생기부 연계. ' + (g2Rows[0] ? g2Rows[0].row.start + ' 개강' : ''),
+        chips: ['고급독해 및 탐구활동', '교과 심화', '생기부 연계', '소수 정예'],
+        rows: g2Rows,
+        links: [
+          { label: '고1·고2 프로그램 소개', href: '#/why/others', cls: 'btn-outline' },
+          { label: '총괄 커리큘럼', href: '#/why/total', cls: 'btn-outline' }
+        ],
+        mainLink: { label: '고2·1 시간표 전체 보기', href: '#/class/timetable4' },
+        book: { course: 'g2|' + wG2.id + '|0|0', label: '수강 예약·결제 (준비중)' }
+      },
+      {
+        id: 'lab', tab: '1:1 입시연구소', en: 'LOGOS LAB', ttId: null, season: null,
+        title: '1:1 입시연구소 — 학생부종합 · 교내외 대회 컨설팅',
+        desc: D.pages.laboratory.lead,
+        chips: ['생기부 관리', '수시 지원 전략', '연구탐구활동(R&E)', '1:1 맞춤 컨설팅'],
+        rows: [],
+        links: [
+          { label: '입시연구소 소개', href: '#/why/laboratory', cls: 'btn-outline' },
+          { label: '입시연구소 강사진', href: '#/why/teachers/lab', cls: 'btn-outline' }
+        ],
+        mainLink: null,
+        book: null,
+        consulting: true
+      }
+    ];
+  }
+  function renderHomeTrack(idx) {
+    var tracks = homeTracks();
+    if (idx == null) idx = homeState.track;
+    var t = tracks[idx] || tracks[0];
+    var el = document.getElementById('homeTrackPanel');
+    if (!el) return;
+    var coursesHTML;
+    if (t.id === 'lab') {
+      var lab = D.pages.laboratory;
+      coursesHTML = '<div class="htr-courses">' + lab.programs.map(function (pr, i) {
+        return '<div class="htr-course htr-program"><div class="htc-head"><span class="htc-no">0' + (i + 1) + '</span><b>' + esc(pr.title) + '</b></div>' +
+          '<ul class="htc-list">' + pr.items.slice(0, 3).map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></div>';
+      }).join('') + '</div>';
+    } else {
+      coursesHTML = '<div class="htr-courses">' + t.rows.map(function (x) {
+        var r = x.row;
+        return '<div class="htr-course">' +
+          '<div class="htc-head"><span class="tt-day">' + esc(r.day) + '</span><span class="tt-time">' + esc(r.time) + '</span><span class="tt-start">' + esc(r.start) + '</span></div>' +
+          '<div class="htc-meta"><span>강사 <b>' + esc(r.teacher) + '</b></span><span>' + esc(x.sec) + '</span></div>' +
+          '<p class="htc-note">' + esc(r.note) + '</p>' +
+          '</div>';
+      }).join('') + '</div>';
+    }
+    el.innerHTML =
+      '<div class="htr-info">' +
+      '<p class="eyebrow no-line">' + esc(t.en) + ' · TRACK 0' + (idx + 1) + '</p>' +
+      '<h3>' + esc(t.title) + '</h3>' +
+      '<p class="htr-desc">' + esc(t.desc) + '</p>' +
+      '<div class="htr-chips">' + t.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
+      '<div class="htr-actions">' +
+      (t.consulting ? '<button type="button" class="btn btn-gold btn-sweep" data-booking="consulting">1:1 컨설팅 예약 <span class="arr">→</span></button>' : '') +
+      (t.book ? '<button type="button" class="btn btn-gold btn-sweep" data-booking="course" data-course="' + esc(t.book.course) + '">' + esc(t.book.label) + ' <span class="arr">→</span></button>' : '') +
+      (t.mainLink ? '<a class="btn btn-navy" href="' + t.mainLink.href + '">' + esc(t.mainLink.label) + ' <span class="arr">→</span></a>' : '') +
+      t.links.map(function (l) { return '<a class="btn ' + l.cls + '" href="' + l.href + '">' + esc(l.label) + '</a>'; }).join('') +
+      '</div>' +
+      '</div>' +
+      '<div class="htr-right"><div class="htr-right-head"><span class="htr-right-k">' + (t.id === 'lab' ? '1:1 맞춤 컨설팅 프로그램' : esc((t.season ? t.season.label + ' · ' + t.season.period : '') + ' · 실제 시간표 발췌')) + '</span>' + (t.mainLink ? '<a href="' + t.mainLink.href + '">시간표 전체 <span>→</span></a>' : '') + '</div>' + coursesHTML + '</div>';
+  }
+
+  /* ---- 강사진 쇼케이스 ---- */
+  function sortHomeTeachers(list) {
+    var rank = { lead: 0, team: 1, consult: 2, teacher: 3 };
+    return list.slice().sort(function (a, b) { return (rank[teacherClass(a)] || 9) - (rank[teacherClass(b)] || 9); });
+  }
+  function drawHomeTeachers() {
+    var box = document.getElementById('homeTeacherGrid');
+    if (!box) return;
+    var all = homeAllTeachers();
+    var list = homeState.tfilter === 'all' ? all : all.filter(function (t) { return teacherClass(t) === homeState.tfilter; });
+    list = sortHomeTeachers(list);
+    var shown = list.slice(0, 8);
+    box.innerHTML = shown.map(function (t, i) {
+      return '<button type="button" class="hfac-card" style="--d:' + (i * 40) + 'ms" data-teacher="' + esc(t.id) + '">' +
+        '<span class="hfac-photo"><img src="' + esc(t.photo) + '" alt="' + esc(t.name) + ' 강사" loading="lazy">' +
+        '<span class="hfac-cat">' + esc(catShort(t.category)) + '</span>' +
+        '<span class="hfac-hover"><span>프로필 미리보기</span><span>→</span></span></span>' +
+        '<span class="hfac-body"><span class="hfac-name">' + esc(t.name) + '</span>' +
+        '<span class="hfac-role">' + esc(t.role) + '</span>' +
+        '<span class="hfac-line">' + esc(t.lines[0] || '') + '</span>' +
+        '<span class="hfac-under" aria-hidden="true"></span></span></button>';
+    }).join('') || '<div class="uni-empty" style="grid-column:1/-1">해당하는 강사가 없습니다.</div>';
+    var cnt = document.getElementById('homeTeacherNote');
+    if (cnt) cnt.innerHTML = '선택한 분류 <b>' + list.length + '</b>명' + (list.length > shown.length ? ' · 대표 ' + shown.length + '명 표시' : ' 표시');
+    $all('[data-home-tfilter]', main).forEach(function (b) { b.classList.toggle('is-active', b.dataset.homeTfilter === homeState.tfilter); });
+    $all('#homeTeacherGrid img').forEach(function (img) { imgFallback(img, img.alt); });
+  }
 
   function renderHome() {
     var H = D.home, site = D.site;
+    var S = summaryStats();
+    var teachersAll = homeAllTeachers();
+    function tCount(cls) { return teachersAll.filter(function (t) { return teacherClass(t) === cls; }).length; }
+    var roleDefs = [
+      { id: 'all', label: '전체', n: teachersAll.length },
+      { id: 'lead', label: '대표강사', n: tCount('lead') },
+      { id: 'team', label: '팀장·소장', n: tCount('team') },
+      { id: 'teacher', label: '강사', n: tCount('teacher') },
+      { id: 'consult', label: '자문·컨설팅', n: tCount('consult') }
+    ];
+    var tracks = homeTracks();
+    var tl = homeTimeline();
+    var p = D.popup;
+
     var slides = H.hero.map(function (s, i) {
       if (s.align === 'poster') {
         return '<article class="hero-slide align-poster' + (i === 0 ? ' is-active' : '') + '" data-slide="' + i + '" aria-hidden="' + (i !== 0) + '">' +
           '<div class="hero-content container">' +
-          '<p class="eyebrow light">' + esc(s.eyebrow) + '</p>' +
-          '<h1 class="hero-title">' + esc(s.title) + '</h1>' +
-          '<p class="hero-sub">' + esc(s.sub) + '</p>' +
-          '<div class="hero-cta">' +
-          '<button type="button" class="btn btn-gold" data-booking="briefing">' + esc(s.cta.label) + '</button>' +
-          '<a class="btn btn-outline-light" href="' + esc(s.cta2.href) + '" target="_blank" rel="noopener">' + esc(s.cta2.label) + ' ↗</a>' +
+          '<p class="eyebrow light hero-anim" style="--i:0">' + esc(s.eyebrow) + '</p>' +
+          '<h1 class="hero-title hero-anim" style="--i:1">' + esc(s.title) + '</h1>' +
+          '<p class="hero-sub hero-anim" style="--i:2">' + esc(s.sub) + '</p>' +
+          '<div class="hero-cta hero-anim" style="--i:3">' +
+          '<button type="button" class="btn btn-gold btn-lg btn-sweep" data-booking="briefing">' + esc(s.cta.label) + ' <span class="arr">→</span></button>' +
+          '<a class="btn btn-outline-light btn-lg btn-sweep" href="' + esc(s.cta2.href) + '" target="_blank" rel="noopener">' + esc(s.cta2.label) + ' <span class="arr">↗</span></a>' +
           '</div></div>' +
           '<button type="button" class="hero-poster" data-popup-open aria-label="설명회 포스터 크게 보기"><img src="' + esc(s.image) + '" alt="2026 겨울방학 예비 고3 논술 2차 大설명회 포스터"></button>' +
           '</article>';
@@ -333,23 +693,27 @@
         '<div class="hero-bg" style="background-image:url(\'' + esc(s.image) + '\')"></div>' +
         '<div class="hero-shade"></div>' +
         '<div class="hero-content container">' +
-        '<p class="eyebrow light">' + esc(s.eyebrow) + '</p>' +
-        '<h1 class="hero-title">' + esc(s.title) + '</h1>' +
-        '<p class="hero-sub">' + esc(s.sub) + '</p>' +
-        '<div class="hero-cta">' +
-        (s.cta.action ? '<button type="button" class="btn btn-gold" data-booking="' + esc(s.cta.action.split(':')[1]) + '">' + esc(s.cta.label) + '</button>' :
-          '<a class="btn btn-gold" href="' + s.cta.route + '">' + esc(s.cta.label) + '</a>') +
-        (s.cta2.action ? '<button type="button" class="btn btn-outline-light" data-booking="' + esc(s.cta2.action.split(':')[1]) + '">' + esc(s.cta2.label) + '</button>' :
-          '<a class="btn btn-outline-light" href="' + s.cta2.route + '">' + esc(s.cta2.label) + '</a>') +
+        '<p class="eyebrow light hero-anim" style="--i:0">' + esc(s.eyebrow) + '</p>' +
+        '<h1 class="hero-title hero-anim" style="--i:1">' + esc(s.title) + '</h1>' +
+        '<p class="hero-sub hero-anim" style="--i:2">' + esc(s.sub) + '</p>' +
+        '<div class="hero-cta hero-anim" style="--i:3">' +
+        (s.cta.action ? '<button type="button" class="btn btn-gold btn-lg btn-sweep" data-booking="' + esc(s.cta.action.split(':')[1]) + '">' + esc(s.cta.label) + ' <span class="arr">→</span></button>' :
+          '<a class="btn btn-gold btn-lg btn-sweep" href="' + s.cta.route + '">' + esc(s.cta.label) + ' <span class="arr">→</span></a>') +
+        (s.cta2.action ? '<button type="button" class="btn btn-outline-light btn-lg btn-sweep" data-booking="' + esc(s.cta2.action.split(':')[1]) + '">' + esc(s.cta2.label) + ' <span class="arr">→</span></button>' :
+          '<a class="btn btn-outline-light btn-lg btn-sweep" href="' + s.cta2.route + '">' + esc(s.cta2.label) + ' <span class="arr">→</span></a>') +
         '</div></div></article>';
     }).join('');
 
     var dots = H.hero.map(function (s, i) {
-      return '<button type="button" class="hero-dot' + (i === 0 ? ' is-active' : '') + '" data-hero-dot="' + i + '" aria-label="' + (i + 1) + '번 슬라이드 보기"><span class="bar"><i></i></span><span class="txt">0' + (i + 1) + '</span></button>';
+      return '<button type="button" class="hero-dot' + (i === 0 ? ' is-active' : '') + '" data-hero-dot="' + i + '" aria-label="' + (i + 1) + '번 슬라이드 보기"><span class="bar"><i></i></span><span class="txt">0' + (i + 1) + '</span><span class="dot-lbl">' + esc(HERO_LABELS[i] || '') + '</span></button>';
     }).join('');
 
+    var dday = briefingDday();
+
     main.innerHTML =
-      '<section class="hero" id="hero" aria-roledescription="캐러셀" aria-label="로고스 주요 소식">' +
+      /* 1. HERO + 핵심 지표 라이브 스트립 */
+      '<section class="hero hero-v3" id="hero" aria-roledescription="캐러셀" aria-label="로고스 주요 소식">' +
+      '<div class="hero-beam" aria-hidden="true"></div><div class="hero-aura" aria-hidden="true"></div>' +
       '<div class="hero-slides">' + slides + '</div>' +
       '<div class="hero-controls container">' +
       '<div class="hero-dots">' + dots + '</div>' +
@@ -358,47 +722,124 @@
       '<button type="button" class="hero-arrow" data-hero-next aria-label="다음 슬라이드">→</button></div>' +
       '</div></section>' +
 
-      '<section class="quick-strip" aria-label="퀵 액세스"><div class="container"><div class="quick-grid">' +
-      H.quick.map(function (q) {
-        return '<a class="quick-item" href="' + q.route + '"><span class="q-top"><span class="q-no">' + esc(q.no) + '</span><span class="q-en">' + esc(q.en) + '</span></span>' +
-          '<span class="q-label">' + esc(q.label) + '</span><span class="q-desc">' + esc(q.desc) + '</span></a>';
-      }).join('') +
+      '<section class="live-strip" aria-label="핵심 지표 라이브 스트립"><div class="container"><div class="live-grid">' +
+      '<a class="live-item" href="#/admission/university"><span class="li-k">UNIVERSITIES · 2027</span>' +
+      '<span class="li-v"><b data-count="' + S.total + '">' + S.total + '</b><small>개 대학</small></span>' +
+      '<span class="li-d">대학별 논술 모집요강</span><span class="li-arrow">→</span></a>' +
+      '<a class="live-item" href="#/admission/university"><span class="li-k">SELECTION · 선발인원</span>' +
+      '<span class="li-v"><b data-count="' + S.students + '">' + num(S.students) + '</b><small>명</small></span>' +
+      '<span class="li-d">33개 대학 게시물 합산 선발인원</span><span class="li-arrow">→</span></a>' +
+      '<a class="live-item" href="#/why/teachers"><span class="li-k">FACULTY · 강사진</span>' +
+      '<span class="li-v"><b data-count="' + teachersAll.length + '">' + teachersAll.length + '</b><small>명</small></span>' +
+      '<span class="li-d">논술 ' + (D.teachers.essay || []).length + ' · 구술 ' + (D.teachers.oral || []).length + ' · 입시연구소 ' + (D.teachers.lab || []).length + '</span><span class="li-arrow">→</span></a>' +
+      '<button type="button" class="live-item live-brief" data-booking="briefing"><span class="li-k">2026 WINTER · 2차 大설명회</span>' +
+      '<span class="li-v"><b class="dday">' + esc(dday) + '</b><small>' + esc(p.date) + '</small></span>' +
+      '<span class="li-d">예비 고3 논술 · ' + esc(p.place) + '</span><span class="li-arrow">→</span></button>' +
       '</div></div></section>' +
 
-      // About
-      '<section class="section"><div class="container about-grid">' +
+      /* 2. 입시정보·트렌드 (메인 직노출) */
+      '<section class="section trend-sec" id="trend"><div class="container">' +
+      '<div class="section-head reveal"><div><p class="eyebrow">LIVE ADMISSION DATA · 입시 트렌드</p>' +
+      '<h2 class="section-title" style="margin-top:12px">2027 논술 입시, 숫자로 먼저 보세요</h2>' +
+      '<p class="section-lead" style="margin-top:12px">로고스가 정리한 33개 대학 모집요강 게시물을 구조화한 실데이터입니다. 전형요소·수능최저·시험 시기·출제 유형을 메인에서 바로 확인하세요.</p></div>' +
+      '<a class="more" href="#/admission/university">33개 대학 데이터 대시보드 <span>→</span></a></div>' +
+
+      '<div class="trend-kpi reveal">' +
+      '<div class="tk-card"><span class="tk-k">논술 100% 전형</span><div class="tk-v"><b data-count="' + S.essay100 + '">' + S.essay100 + '</b><small>개 대학 · ' + pct(S.essay100, S.total) + '%</small></div>' +
+      '<div class="tk-bar"><i style="width:' + pct(S.essay100, S.total) + '%"></i><i class="dim" style="width:' + pct(S.total - S.essay100, S.total) + '%"></i></div>' +
+      '<p>33개 대학 중 ' + S.essay100 + '개 — 학생부 없이 논술 성적으로 선발</p></div>' +
+      '<div class="tk-card"><span class="tk-k">수능 최저 적용</span><div class="tk-v"><b data-count="' + S.minYes + '">' + S.minYes + '</b><small>개 대학 · ' + pct(S.minYes, S.total) + '%</small></div>' +
+      '<div class="tk-bar"><i style="width:' + pct(S.minYes, S.total) + '%"></i><i class="dim" style="width:' + pct(S.minNo, S.total) + '%"></i></div>' +
+      '<p>수능 최저 있는 대학 ' + S.minYes + '개 · 없는 대학 ' + S.minNo + '개</p></div>' +
+      '<div class="tk-card"><span class="tk-k">시험 시기 분포</span>' +
+      '<div class="tk-stack"><span style="width:' + pct(S.timing['수능 이전'], S.total) + '%;background:var(--gold)"></span><span style="width:' + pct(S.timing['수능 이후'], S.total) + '%;background:#5C7096"></span><span style="width:' + pct(S.timing['혼합'], S.total) + '%;background:#94A3B8"></span></div>' +
+      '<div class="tk-legend"><span><i style="background:var(--gold)"></i>수능 이전 <b>' + S.timing['수능 이전'] + '</b></span><span><i style="background:#5C7096"></i>수능 이후 <b>' + S.timing['수능 이후'] + '</b></span><span><i style="background:#94A3B8"></i>혼합 <b>' + S.timing['혼합'] + '</b></span></div>' +
+      '<p>가장 많은 시험 시기는 ‘수능 이후’ — ' + S.timing['수능 이후'] + '개 대학</p></div>' +
+      '<div class="tk-card"><span class="tk-k">출제 유형</span>' +
+      '<div class="tk-stack"><span style="width:' + pct(S.langCount, S.total) + '%;background:#5C7096"></span><span style="width:' + pct(S.mathCount, S.total) + '%;background:var(--gold)"></span><span style="width:' + pct(S.absCount, S.total) + '%;background:#94A3B8"></span></div>' +
+      '<div class="tk-legend"><span><i style="background:#5C7096"></i>언어 중심 <b>' + S.langCount + '</b></span><span><i style="background:var(--gold)"></i>수리논술 <b>' + S.mathCount + '</b></span><span><i style="background:#94A3B8"></i>약술형 <b>' + S.absCount + '</b></span></div>' +
+      '<p>수리논술 ' + S.mathCount + '개 · 약술형 ' + S.absCount + '개 대학은 별도 유형 대비 필요</p></div>' +
+      '</div>' +
+
+      '<div class="tl-preview reveal">' +
+      '<div class="tlp-head"><div><span class="tlp-k">시험 일정 타임라인 프리뷰</span><p class="tlp-desc">날짜 칩을 누르면 그날 논술고사를 보는 대학 목록이 열립니다.</p></div>' +
+      '<span class="tlp-total">' + tl.length + '개 시험일 · ' + S.total + '개 대학</span></div>' +
+      '<div class="tlp-chips">' + tl.map(function (d) {
+        return '<button type="button" class="tlp-chip" data-tl-date="' + d.key + '"><span class="tc-d"><b>' + d.month + '/' + d.day + '</b><em>' + esc(d.weekday ? d.weekday.replace('요일', '') : '') + '</em></span><span class="tc-n">' + d.unis.length + '개 대학</span></button>';
+      }).join('') + '</div></div>' +
+
+      '<div class="huni-filter reveal" aria-label="대학 필터">' +
+      '<div class="hf-chips">' + homeFilterDefs().map(function (f) {
+        return '<button type="button" class="chip' + (f.id === homeState.uniFilter ? ' is-active' : '') + '" data-home-ufilter="' + f.id + '">' + esc(f.label) + ' <span class="n">' + f.n + '</span></button>';
+      }).join('') + '</div>' +
+      '<span class="uf-count" id="homeUniNote"></span></div>' +
+      '<div class="huni-grid reveal" id="homeUniCards"></div>' +
+      '<div class="trend-cta reveal"><a class="btn btn-navy btn-lg btn-sweep" href="#/admission/university">33개 대학 데이터 대시보드 전체 보기 <span class="arr">→</span></a>' +
+      '<a class="btn btn-outline btn-lg" href="#/admission/university">수능최저 · 시험일 · 전형비율 한눈에</a></div>' +
+      '</div></section>' +
+
+      /* 3. 학년·목표별 동적 트랙 */
+      '<section class="section ivory-2 track-sec" id="tracks"><div class="container">' +
+      '<div class="section-head reveal"><div><p class="eyebrow">PROGRAMS BY GRADE</p><h2 class="section-title" style="margin-top:12px">학년·목표별 트랙</h2>' +
+      '<p class="section-lead" style="margin-top:12px">예비 고3 논술부터 고3 구술·면접, 고1·고2 선행, 1:1 입시연구소까지 — 지금 필요한 트랙을 고르면 실제 시간표와 예약으로 바로 이어집니다.</p></div>' +
+      '<a class="more" href="#/why/total">Total caring system <span>→</span></a></div>' +
+      '<div class="track-tabs reveal" role="tablist" aria-label="학년·목표별 트랙">' + tracks.map(function (t, i) {
+        return '<button type="button" role="tab" id="trackTab' + i + '" aria-selected="' + (i === 0) + '" aria-controls="homeTrackPanel" class="track-tab' + (i === 0 ? ' is-active' : '') + '" data-home-track="' + i + '"><span class="tt-no">0' + (i + 1) + '</span><span class="tt-lbl">' + esc(t.tab) + '</span><span class="tt-en">' + esc(t.en) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div id="homeTrackPanel" class="track-panel reveal" role="tabpanel"></div>' +
+      '</div></section>' +
+
+      /* 4. 전문 강사진 쇼케이스 */
+      '<section class="section faculty-sec" id="faculty"><div class="container">' +
+      '<div class="section-head reveal"><div><p class="eyebrow">LOGOS FACULTY · 강사진</p><h2 class="section-title" style="margin-top:12px">33명 전문 강사진</h2>' +
+      '<p class="section-lead" style="margin-top:12px">전공별 전문 강사진의 전문성과 개성을 극대화한 로고스의 수업. 카드를 눌러 프로필을 확인해 보세요.</p></div>' +
+      '<a class="more" href="#/why/teachers">33명 전체 강사진 보기 <span>→</span></a></div>' +
+      '<div class="hfac-filters reveal"><div class="filter-chips">' + roleDefs.map(function (f) {
+        return '<button type="button" class="chip' + (f.id === 'all' ? ' is-active' : '') + '" data-home-tfilter="' + f.id + '">' + esc(f.label) + ' <span class="n">' + f.n + '</span></button>';
+      }).join('') + '</div><span class="uf-count" id="homeTeacherNote"></span></div>' +
+      '<div class="hfac-grid" id="homeTeacherGrid"></div>' +
+      '<div class="faculty-cta reveal"><a class="btn btn-navy btn-lg btn-sweep" href="#/why/teachers">33명 전체 강사진 보기 <span class="arr">→</span></a>' +
+      '<a class="btn btn-outline" href="#/why/teachers/oral">구술 강사진</a><a class="btn btn-outline" href="#/why/teachers/lab">입시연구소</a></div>' +
+      '</div></section>' +
+
+      /* 5. 12/22 2차 大설명회 하이라이트 배너 */
+      '<section class="section briefing-sec" id="briefing"><div class="container">' +
+      '<div class="briefing-card reveal">' +
+      '<div class="bc-glow" aria-hidden="true"></div>' +
+      '<div class="bc-main">' +
+      '<p class="eyebrow light">' + esc(p.eyebrow) + '</p>' +
+      '<h2>' + esc(p.title) + '</h2>' +
+      '<dl class="bc-info">' +
+      '<div><dt>일시</dt><dd>' + esc(p.date) + ' <span class="bc-dday">' + esc(dday) + '</span></dd></div>' +
+      '<div><dt>장소</dt><dd>' + esc(p.place) + '</dd></div>' +
+      '<div><dt>대상</dt><dd>' + esc(p.target) + '</dd></div>' +
+      '<div><dt>연사</dt><dd>' + esc(p.speakers.join(' · ')) + '</dd></div>' +
+      '</dl>' +
+      '<div class="bc-actions">' +
+      '<button type="button" class="btn btn-gold btn-lg btn-sweep" data-booking="briefing">설명회 예약하기 <span class="arr">→</span></button>' +
+      '<a class="btn btn-outline-light btn-lg btn-sweep" href="' + esc(p.video) + '" target="_blank" rel="noopener">1차 설명회 영상 보기 <span class="arr">↗</span></a>' +
+      '<button type="button" class="btn btn-ghost-light" data-popup-open>포스터 · 안내 다시 보기</button>' +
+      '</div></div>' +
+      '<div class="bc-poster"><button type="button" data-popup-open aria-label="설명회 포스터 크게 보기"><img src="' + esc(p.poster) + '" alt="로고스 겨울방학 예비 고3 논술 2차 大설명회 포스터" loading="lazy"></button>' +
+      '<span class="bc-poster-cap">2026 WINTER · 2차 大설명회 포스터</span></div>' +
+      '</div></div></section>' +
+
+      /* 6. 학원 소개 + 로고스뉴스 + 대표전화·운영시간·오시는 길 */
+      '<section class="section about-sec" id="about"><div class="container about-grid">' +
       '<div class="about-copy reveal"><p class="eyebrow">' + esc(H.about.eyebrow) + '</p>' +
       '<h2 class="section-title" style="margin-top:14px;white-space:pre-line">' + esc(H.about.title) + '</h2>' +
       '<p>' + esc(H.about.text) + '</p>' +
+      '<div class="about-services">' + H.services.map(function (s, i) {
+        return '<a class="about-service" href="' + s.route + '"><span class="as-no">0' + (i + 1) + '</span><b>' + esc(s.title) + '</b><em>' + esc(s.desc) + '</em></a>';
+      }).join('') + '</div>' +
       '<div class="about-more"><a class="btn btn-navy" href="#/about/introduction">로고스 소개 보기</a><a class="btn btn-outline" href="#/about/greeting">대표원장 인사말</a></div></div>' +
       '<div class="stat-grid reveal">' + H.about.stats.map(function (s) {
         return '<div class="stat-card"><span class="k">' + esc(s.k) + '</span><div><div class="v">' + esc(s.v) + '</div><div class="d">' + esc(s.d) + '</div></div></div>';
       }).join('') + '</div>' +
       '</div></section>' +
 
-      // Services
-      '<section class="section ivory-2"><div class="container">' +
-      '<div class="section-head reveal"><div><p class="eyebrow">PROGRAMS</p><h2 class="section-title" style="margin-top:12px">논술을 넘어 입시로 —<br>로고스의 3 way 솔루션</h2></div>' +
-      '<a class="more" href="#/why/total">Total caring system <span>→</span></a></div>' +
-      '<div class="service-grid reveal">' + H.services.map(function (s, i) {
-        return '<a class="service-card" href="' + s.route + '"><span class="s-en">0' + (i + 1) + ' · PROGRAM</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.desc) + '</p><span class="s-more">자세히 보기 <span>→</span></span></a>';
-      }).join('') + '</div></div></section>' +
-
-      // Why (navy tabs)
-      '<section class="section navy"><div class="container">' +
-      '<div class="section-head reveal"><div><p class="eyebrow light">WHY LOGOS</p><h2 class="section-title light" style="margin-top:12px">학년별 Total caring system</h2>' +
-      '<p class="section-lead" style="margin-top:12px">고3 · 고2 · 고1 — 시기별로 최적화된 로고스만의 Total Solution.</p></div>' +
-      '<a class="more" href="#/why/total" style="color:var(--gold-3);border-color:var(--gold-3)">전체 보기 <span>→</span></a></div>' +
-      '<div class="why-tabs" role="tablist" aria-label="학년별 프로그램">' +
-      PAGES_TOTAL.grades.map(function (g, i) {
-        return '<button type="button" class="chip' + (i === 0 ? ' is-active' : '') + '" role="tab" aria-selected="' + (i === 0) + '" data-why-tab="' + i + '" style="background:transparent;color:var(--ivory);border-color:rgba(250,248,244,.25)">' + esc(g.grade) + ' 프로그램</button>';
-      }).join('') + '</div>' +
-      '<div id="whyPanel" class="why-panel reveal"></div>' +
-      '</div></section>' +
-
-      // Board + contact
-      '<section class="section"><div class="container">' +
-      '<div class="section-head reveal"><div><p class="eyebrow">LOGOS NEWS &amp; CONTACT</p><h2 class="section-title" style="margin-top:12px">공지사항과 운영 안내</h2></div>' +
+      '<section class="section ivory-2 news-sec" id="news"><div class="container">' +
+      '<div class="section-head reveal"><div><p class="eyebrow">LOGOS NEWS &amp; CONTACT</p><h2 class="section-title" style="margin-top:12px">로고스뉴스 · 상담 안내</h2></div>' +
       '<a class="more" href="#/news/notice">로고스뉴스 전체 <span>→</span></a></div>' +
       '<div class="home-info-grid reveal">' +
       '<div class="board-widget">' +
@@ -412,15 +853,14 @@
       '<div class="contact-card">' +
       '<span class="cc-eyebrow">OPERATOR · 대표전화</span>' +
       '<h3>상담 시간 안내</h3>' +
-      '<div class="cc-tel">' + site.phones.map(function (p) { return '<a href="' + telHref(p) + '">' + esc(p) + '</a>'; }).join('') + '</div>' +
+      '<div class="cc-tel">' + site.phones.map(function (ph) { return '<a href="' + telHref(ph) + '">' + esc(ph) + '</a>'; }).join('') + '</div>' +
       '<div class="cc-hours"><b>평일</b><span>오후 2시 ~ 오후 10시</span><b>토·일요일</b><span>오전 9시 ~ 오후 10시</span></div>' +
       '<div class="cc-addr">' + esc(site.address) + '<small>' + esc(site.jibun) + '</small></div>' +
       '<div class="cc-actions"><button type="button" class="btn btn-gold btn-sm" data-booking="consulting">1:1 입시컨설팅 예약</button>' +
       '<button type="button" class="btn btn-outline-light btn-sm" data-popup-open>설명회 안내 다시 보기</button></div>' +
       '</div></div></div></section>' +
 
-      // Map band
-      '<section class="section ivory-2" style="padding-top:0;background:var(--ivory)"><div class="container">' +
+      '<section class="section map-sec" style="padding-top:0;background:var(--ivory-2)"><div class="container">' +
       '<div class="map-band reveal">' +
       '<div class="map-visual" aria-hidden="true">' +
       '<div class="road r1"></div><div class="road r2"></div><div class="road r3"></div>' +
@@ -455,7 +895,11 @@
       var c = $('.hero-count b', heroEl); if (c) c.textContent = '0' + (heroIdx + 1);
       if (user) { restartHeroTimer(); }
     }
-    function restartHeroTimer() { clearInterval(heroTimer); heroTimer = setInterval(function () { goHero(heroIdx + 1); }, 7200); }
+    function restartHeroTimer() {
+      clearInterval(heroTimer);
+      if (prefersReducedMotion()) return;
+      heroTimer = setInterval(function () { goHero(heroIdx + 1); }, 7200);
+    }
     heroEl.addEventListener('click', function (e) {
       var d = e.target.closest('[data-hero-dot]'); if (d) return goHero(parseInt(d.dataset.heroDot, 10), true);
       if (e.target.closest('[data-hero-prev]')) return goHero(heroIdx - 1, true);
@@ -467,35 +911,34 @@
     restartHeroTimer();
 
     // init home widgets
-    renderWhyPanel(0);
+    homeState.uniFilter = 'all'; homeState.track = 0; homeState.tfilter = 'all';
+    renderHomeTrack(0);
+    drawHomeUniCards();
+    drawHomeTeachers();
     renderBoardWidget('notice');
-    initRevealObservers();
-    main.addEventListener('click', homeDelegated, { once: false });
-    function homeDelegated(e) {
-      var wt = e.target.closest('[data-why-tab]');
-      if (wt) {
-        $all('[data-why-tab]', main).forEach(function (b) { b.classList.toggle('is-active', b === wt); b.setAttribute('aria-selected', b === wt ? 'true' : 'false'); });
-        renderWhyPanel(parseInt(wt.dataset.whyTab, 10));
-        return;
-      }
-      var bw = e.target.closest('[data-bw-tab]');
-      if (bw) {
-        $all('[data-bw-tab]', main).forEach(function (b) { b.classList.toggle('is-active', b === bw); b.setAttribute('aria-selected', b === bw ? 'true' : 'false'); });
-        renderBoardWidget(bw.dataset.bwTab);
-        return;
-      }
-    }
+    reveal();
   }
-  var PAGES_TOTAL = D.pages.total;
 
-  function renderWhyPanel(i) {
-    var g = PAGES_TOTAL.grades[i] || PAGES_TOTAL.grades[0];
-    var el = document.getElementById('whyPanel');
-    if (!el) return;
-    el.innerHTML = '<div><div class="w-grade">' + esc(g.grade) + '</div><div class="w-kw">' + g.keywords.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div></div>' +
-      '<div><h3>' + esc(g.summary) + '</h3><ul>' + g.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
-      '<div class="w-cur"><b style="color:var(--gold-3);letter-spacing:.05em;font-size:11.5px">CURRICULUM</b><br>' + esc(g.curriculum) + '</div></div>';
-  }
+  /* home delegated clicks (registered once) */
+  main.addEventListener('click', function (e) {
+    var uf = e.target.closest('[data-home-ufilter]');
+    if (uf) { homeState.uniFilter = uf.dataset.homeUfilter; drawHomeUniCards(); return; }
+    var tr = e.target.closest('[data-home-track]');
+    if (tr) {
+      homeState.track = parseInt(tr.dataset.homeTrack, 10) || 0;
+      $all('[data-home-track]', main).forEach(function (b) { var on = b === tr; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      renderHomeTrack(homeState.track);
+      return;
+    }
+    var tf = e.target.closest('[data-home-tfilter]');
+    if (tf) { homeState.tfilter = tf.dataset.homeTfilter; drawHomeTeachers(); return; }
+    var bw = e.target.closest('[data-bw-tab]');
+    if (bw) {
+      $all('[data-bw-tab]', main).forEach(function (b) { b.classList.toggle('is-active', b === bw); b.setAttribute('aria-selected', b === bw ? 'true' : 'false'); });
+      renderBoardWidget(bw.dataset.bwTab);
+      return;
+    }
+  });
 
   function renderBoardWidget(tab) {
     var el = document.getElementById('bwList');
@@ -509,10 +952,6 @@
     } else {
       el.innerHTML = '<div class="bw-empty">게시물이 없습니다.<br><a href="#/news/presentation" style="color:var(--gold-2);font-weight:600">설명회자료 게시판 가기 →</a></div>';
     }
-  }
-
-  function initRevealObservers() {
-    if (!('IntersectionObserver' in window)) return;
   }
 
   /* ==========================================================================
@@ -581,6 +1020,10 @@
   document.addEventListener('click', function (e) {
     var n = e.target.closest('[data-open-notice]');
     if (n) { var post = D.notices.find(function (p) { return p.wrId === n.dataset.openNotice; }); if (post) openNoticeModal(post); return; }
+    var uo0 = e.target.closest('[data-uni-open]');
+    if (uo0) { var uu0 = UNIS.find(function (x) { return x.id === uo0.dataset.uniOpen; }); if (uu0) openUniversityModal(uu0); return; }
+    var td0 = e.target.closest('[data-tl-date]');
+    if (td0) { openDateModal(td0.dataset.tlDate); return; }
     var s = e.target.closest('[data-open-sch]');
     if (s) { var sp = PAGES_WORK.scholarship.posts.find(function (p) { return p.wrId === s.dataset.openSch; }); if (sp) openScholarshipModal(sp); return; }
     var mb = e.target.closest('[data-modal-close-booking]');
@@ -804,7 +1247,7 @@
     teacherState.filter = 'all';
     var list = D.teachers[teacherState.cat] || [];
     CATS.forEach(function (c) { c.count = (D.teachers[c.id] || []).length; });
-    main.innerHTML = pageHero({ en: 'WHY LOGOS', title: '강사진 소개', crumb: ['왜 로고스인가?', '강사진 소개'], desc: '로고스는 전공별 전문 강사진의 전문성과 개성을 극대화하여 학생 개개인의 목표와 수준에 맞는 수업을 제공합니다.' }) + subnavHTML('why', '/why/teachers') +
+    main.innerHTML = pageHero({ en: 'WHY LOGOS', title: '강사진 소개', crumb: ['왜 로고스인가?', '강사진 소개'], desc: '로고스는 전공별 전문 강사진의 전문성과 개성을 극대화하여 학생 개개인의 목표와 수준에 맞는 수업을 제공합니다.' }) + subnavHTML('teachers', '/why/teachers/' + teacherState.cat) +
       '<div class="page-body"><div class="container">' +
       '<div class="tt-top"><div class="tabs-scroll"><div class="tabs" role="tablist" aria-label="강사진 분류">' +
       CATS.map(function (c) {
@@ -1268,11 +1711,6 @@
   main.addEventListener('click', function (e) {
     var f = e.target.closest('[data-unifilter]');
     if (f) { uniState.filter = f.dataset.unifilter; drawUniChips(); drawUniList(); return; }
-    var uo = e.target.closest('[data-uni-open]');
-    if (uo) {
-      var u = UNIS.find(function (x) { return x.id === uo.dataset.uniOpen; });
-      if (u) openUniversityModal(u);
-    }
   });
 
   function strategyPoints(u) {
