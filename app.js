@@ -102,7 +102,7 @@
     // Footer
     document.getElementById('siteFooter').innerHTML =
       '<div class="foot-top"><div class="container">' +
-      '<div class="foot-brand"><span class="brand-en">LOGOS</span><span class="brand-ko" style="display:block;margin-top:5px">로고스논술구술학원</span>' +
+      '<div class="foot-brand"><img class="foot-logo" src="assets/logo-original-4x.png?v=2" alt="로고스논술구술학원" width="1028" height="116">' +
       '<p>' + esc(site.tagline) + '<br>2005년 개원 이래 분원 없는 대치동 단일학원.</p></div>' +
       '<div class="foot-links">' +
       '<a class="strong" href="#/about/introduction">로고스소개</a>' +

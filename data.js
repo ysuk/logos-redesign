@@ -942,7 +942,7 @@ window.LOGOS_DATA = {
      "前 글샘 논술구술 연구소 논술 대표강사 겸 법대 심층면접 전임강사"
     ],
     "link": "https://blog.naver.com/hong_th",
-    "photo": "assets/teachers/essay_29.jpg"
+    "photo": "assets/teachers/essay_29.jpg?v=2"
    },
    {
     "id": "essay-25",
@@ -958,7 +958,7 @@ window.LOGOS_DATA = {
      "現 유튜브 방송 <대입채널 모든입씨> 프로듀서"
     ],
     "link": "https://www.youtube.com/channel/UCVpgPTqVk3zw5ETCGJyNTZQ",
-    "photo": "assets/teachers/essay_25.jpg"
+    "photo": "assets/teachers/essay_25.jpg?v=2"
    },
    {
     "id": "essay-26",
@@ -974,7 +974,7 @@ window.LOGOS_DATA = {
      "前 로고스 명문대팀장"
     ],
     "link": "https://blog.naver.com/yuayu1",
-    "photo": "assets/teachers/essay_26.jpg"
+    "photo": "assets/teachers/essay_26.jpg?v=2"
    },
    {
     "id": "essay-27",
@@ -990,7 +990,7 @@ window.LOGOS_DATA = {
      "유튜브/네이버블로그 <김정환 논술구술>"
     ],
     "link": "https://www.youtube.com/channel/UC4sOLSCbHI6FeSe3mq5bBww",
-    "photo": "assets/teachers/essay_27.jpg"
+    "photo": "assets/teachers/essay_27.jpg?v=2"
    },
    {
     "id": "essay-23",
@@ -1006,7 +1006,7 @@ window.LOGOS_DATA = {
      "위대한 개논비 논술 슈퍼 가이드(공저)"
     ],
     "link": "",
-    "photo": "assets/teachers/essay_23.jpg"
+    "photo": "assets/teachers/essay_23.jpg?v=2"
    },
    {
     "id": "essay-19",
@@ -1022,7 +1022,7 @@ window.LOGOS_DATA = {
      "前 대성학원 인문논술 강사"
     ],
     "link": "https://kmespin.tistory.com/",
-    "photo": "assets/teachers/essay_19.jpg"
+    "photo": "assets/teachers/essay_19.jpg?v=2"
    },
    {
     "id": "essay-18",
@@ -1038,7 +1038,7 @@ window.LOGOS_DATA = {
      "前 분당 한솔고등학교 등 국어교사"
     ],
     "link": "",
-    "photo": "assets/teachers/essay_18.jpg"
+    "photo": "assets/teachers/essay_18.jpg?v=2"
    },
    {
     "id": "essay-96",
@@ -1054,7 +1054,7 @@ window.LOGOS_DATA = {
      "前 목동 MK논술학원 교과기획팀장 및 방과후학교 논술특강 대표강사"
     ],
     "link": "",
-    "photo": "assets/teachers/essay_96.jpg"
+    "photo": "assets/teachers/essay_96.jpg?v=2"
    },
    {
     "id": "essay-107",
@@ -1069,7 +1069,7 @@ window.LOGOS_DATA = {
      "前 로고스 구술 대표강사 SKY 시뮬팀장"
     ],
     "link": "",
-    "photo": "assets/teachers/essay_107.jpg"
+    "photo": "assets/teachers/essay_107.jpg?v=2"
    },
    {
     "id": "essay-118",
@@ -1086,7 +1086,7 @@ window.LOGOS_DATA = {
      "대통령상, 법무부장관 표창"
     ],
     "link": "",
-    "photo": "assets/teachers/essay_118.jpg"
+    "photo": "assets/teachers/essay_118.jpg?v=2"
    },
    {
     "id": "essay-106",
@@ -1102,7 +1102,7 @@ window.LOGOS_DATA = {
      "수능 국어 모의고사, LEET 추리논증 모의고사 출제"
     ],
     "link": "",
-    "photo": "assets/teachers/essay_106.jpg"
+    "photo": "assets/teachers/essay_106.jpg?v=2"
    },
    {
     "id": "essay-109",
@@ -1117,7 +1117,7 @@ window.LOGOS_DATA = {
      "前 나다어학원, 에픽논술 수리논술 강사"
     ],
     "link": "",
-    "photo": "assets/teachers/essay_109.jpg"
+    "photo": "assets/teachers/essay_109.jpg?v=2"
    },
    {
     "id": "essay-108",
@@ -1132,7 +1132,7 @@ window.LOGOS_DATA = {
      "前 스카이에듀, 비상에듀, 예섬학원"
     ],
     "link": "",
-    "photo": "assets/teachers/essay_108.jpg"
+    "photo": "assets/teachers/essay_108.jpg?v=2"
    }
   ],
   "oral": [
@@ -1149,7 +1149,7 @@ window.LOGOS_DATA = {
      "前 로고스 대표강사, 서울대팀장, 자유전공팀장, 지역균형팀장"
     ],
     "link": "",
-    "photo": "assets/teachers/oral_66.jpg"
+    "photo": "assets/teachers/oral_66.jpg?v=2"
    },
    {
     "id": "oral-62",
@@ -1165,7 +1165,7 @@ window.LOGOS_DATA = {
      "現 사범대팀장"
     ],
     "link": "",
-    "photo": "assets/teachers/oral_62.jpg"
+    "photo": "assets/teachers/oral_62.jpg?v=2"
    },
    {
     "id": "oral-88",
@@ -1180,7 +1180,7 @@ window.LOGOS_DATA = {
      "現 로고스 입시연구소 컨설팅 전문위원"
     ],
     "link": "",
-    "photo": "assets/teachers/oral_88.jpg"
+    "photo": "assets/teachers/oral_88.jpg?v=2"
    },
    {
     "id": "oral-57",
@@ -1196,7 +1196,7 @@ window.LOGOS_DATA = {
      "前 민족사관고 수학과 수석교사"
     ],
     "link": "",
-    "photo": "assets/teachers/oral_57.jpg"
+    "photo": "assets/teachers/oral_57.jpg?v=2"
    },
    {
     "id": "oral-104",
@@ -1210,7 +1210,7 @@ window.LOGOS_DATA = {
      "現 로고스 구술 대표강사 SKY 시뮬팀장"
     ],
     "link": "",
-    "photo": "assets/teachers/oral_104.jpg"
+    "photo": "assets/teachers/oral_104.jpg?v=2"
    },
    {
     "id": "oral-116",
@@ -1225,7 +1225,7 @@ window.LOGOS_DATA = {
      "現 로고스 구술 대표강사 SKY 시뮬팀장"
     ],
     "link": "",
-    "photo": "assets/teachers/oral_116.jpg"
+    "photo": "assets/teachers/oral_116.jpg?v=2"
    },
    {
     "id": "oral-70",
@@ -1241,7 +1241,7 @@ window.LOGOS_DATA = {
      "前 대성학원 인문논술 강사"
     ],
     "link": "",
-    "photo": "assets/teachers/oral_70.jpg"
+    "photo": "assets/teachers/oral_70.jpg?v=2"
    },
    {
     "id": "oral-67",
@@ -1257,7 +1257,7 @@ window.LOGOS_DATA = {
      "유튜브/네이버블로그 <김정환 논술구술>"
     ],
     "link": "",
-    "photo": "assets/teachers/oral_67.jpg"
+    "photo": "assets/teachers/oral_67.jpg?v=2"
    },
    {
     "id": "oral-95",
@@ -1273,7 +1273,7 @@ window.LOGOS_DATA = {
      "現 로고스 어학특기자 팀장, 컨설팅 전문위원"
     ],
     "link": "",
-    "photo": "assets/teachers/oral_95.jpg"
+    "photo": "assets/teachers/oral_95.jpg?v=2"
    }
   ],
   "lab": [
@@ -1291,7 +1291,7 @@ window.LOGOS_DATA = {
      "現 사범대팀장"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_103.jpg"
+    "photo": "assets/teachers/lab_103.jpg?v=2"
    },
    {
     "id": "lab-92",
@@ -1306,7 +1306,7 @@ window.LOGOS_DATA = {
      "現 로고스 입시연구소 컨설팅 전문위원"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_92.jpg"
+    "photo": "assets/teachers/lab_92.jpg?v=2"
    },
    {
     "id": "lab-82",
@@ -1322,7 +1322,7 @@ window.LOGOS_DATA = {
      "現 유튜브 방송 <대입채널 모든입씨> 프로듀서"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_82.jpg"
+    "photo": "assets/teachers/lab_82.jpg?v=2"
    },
    {
     "id": "lab-110",
@@ -1337,7 +1337,7 @@ window.LOGOS_DATA = {
      "SKY/통합계열/의학계열 전문 상담 및 면접 지도"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_110.jpg"
+    "photo": "assets/teachers/lab_110.jpg?v=2"
    },
    {
     "id": "lab-111",
@@ -1352,7 +1352,7 @@ window.LOGOS_DATA = {
      "SKY/명문대/수시 및 정시 전략 지원 전문"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_111.jpg"
+    "photo": "assets/teachers/lab_111.jpg?v=2"
    },
    {
     "id": "lab-112",
@@ -1367,7 +1367,7 @@ window.LOGOS_DATA = {
      "대입 상담, 생기부 관리, 주제탐구 컨설팅, 면접 전문"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_112.jpg"
+    "photo": "assets/teachers/lab_112.jpg?v=2"
    },
    {
     "id": "lab-113",
@@ -1382,7 +1382,7 @@ window.LOGOS_DATA = {
      "주제탐구, 생기부관리, 대입 컨설팅, 특목 상담 전문"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_113.jpg"
+    "photo": "assets/teachers/lab_113.jpg?v=2"
    },
    {
     "id": "lab-114",
@@ -1397,7 +1397,7 @@ window.LOGOS_DATA = {
      "생기부관리, 교과선택, 주제탐구, 학습코칭 전문"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_114.jpg"
+    "photo": "assets/teachers/lab_114.jpg?v=2"
    },
    {
     "id": "lab-115",
@@ -1413,7 +1413,7 @@ window.LOGOS_DATA = {
      "대입 수시 상담, 명문대 특화, 생기부상담 전문"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_115.jpg"
+    "photo": "assets/teachers/lab_115.jpg?v=2"
    },
    {
     "id": "lab-80",
@@ -1430,7 +1430,7 @@ window.LOGOS_DATA = {
      "前 대성학원 인문논술 강사"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_80.jpg"
+    "photo": "assets/teachers/lab_80.jpg?v=2"
    },
    {
     "id": "lab-97",
@@ -1447,7 +1447,7 @@ window.LOGOS_DATA = {
      "前 주한미국대사관 영문잡지 편집 및 발행"
     ],
     "link": "",
-    "photo": "assets/teachers/lab_97.jpg"
+    "photo": "assets/teachers/lab_97.jpg?v=2"
    }
   ]
  },
