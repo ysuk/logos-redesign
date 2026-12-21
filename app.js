@@ -418,7 +418,7 @@
     if (!('IntersectionObserver' in window) || prefersReducedMotion()) { els.forEach(function (el) { el.classList.add('is-in'); }); animateCounters(main); return; }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -2% 0px', threshold: 0.06 });
     els.forEach(function (el) { io.observe(el); });
     animateCounters(main);
   }
